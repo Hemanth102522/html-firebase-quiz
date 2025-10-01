@@ -36,9 +36,9 @@ export function ResultsTable({ results }: { results: QuizResult[] }) {
   };
   
   const getSortIcon = (key: SortKey) => {
-      if (sortConfig.key !== key) return <ArrowUpDown className="h-4 w-4 opacity-30" />;
-      if (sortConfig.direction === 'asc') return <ArrowUpDown className="h-4 w-4" />;
-      return <ArrowUpDown className="h-4 w-4" />;
+      if (sortConfig.key !== key) return <ArrowUpDown className="h-4 w-4 opacity-30 ml-2" />;
+      if (sortConfig.direction === 'asc') return <ArrowUpDown className="h-4 w-4 ml-2" />;
+      return <ArrowUpDown className="h-4 w-4 ml-2" />;
   }
 
   const formatTime = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
@@ -49,7 +49,7 @@ export function ResultsTable({ results }: { results: QuizResult[] }) {
   }
 
   return (
-    <Table>
+    <Table className="min-w-full">
       <TableHeader>
         <TableRow>
           <TableHead>
@@ -81,14 +81,14 @@ export function ResultsTable({ results }: { results: QuizResult[] }) {
       <TableBody>
         {sortedResults.map(result => (
           <TableRow key={result.id}>
-            <TableCell className="font-medium">{result.studentName}</TableCell>
+            <TableCell className="font-medium max-w-xs truncate">{result.studentName}</TableCell>
             <TableCell className="text-center">{result.attemptNumber}</TableCell>
             <TableCell className="font-semibold">{result.score}/{result.totalQuestions}</TableCell>
             <TableCell className="text-center">
               <span className="text-green-600">{result.correctCount}</span> / <span className="text-red-600">{result.wrongCount}</span>
             </TableCell>
             <TableCell>{formatTime(result.totalTimeMs)}</TableCell>
-            <TableCell>{new Date(result.dateTime).toLocaleString()}</TableCell>
+            <TableCell className="max-w-xs truncate">{new Date(result.dateTime).toLocaleString()}</TableCell>
             <TableCell className="text-center">
               {result.failedBecause ? (
                 <Badge variant="destructive" className="capitalize">{result.failedBecause.replace('-', ' ')}</Badge>
@@ -98,8 +98,8 @@ export function ResultsTable({ results }: { results: QuizResult[] }) {
             </TableCell>
             <TableCell className="text-right">
                 <Button variant="outline" size="sm" onClick={() => handleViewResult(result)}>
-                    <FileDown className="mr-2 h-4 w-4" />
-                    View/Download
+                    <FileDown className="mr-0 md:mr-2 h-4 w-4" />
+                    <span className="hidden md:inline">View/Download</span>
                 </Button>
             </TableCell>
           </TableRow>

@@ -74,7 +74,7 @@ export default function ResultsPage() {
         const [lang, ...codeLines] = part.split('\n');
         const code = codeLines.join('\n');
         return (
-          <pre key={index} className="bg-gray-800 text-white p-4 rounded-md my-2 text-sm overflow-x-auto">
+          <pre key={index} className="bg-gray-800 text-white p-2 md:p-4 rounded-md my-2 text-xs md:text-sm overflow-x-auto">
             <code>{code.trim()}</code>
           </pre>
         );
@@ -125,7 +125,7 @@ export default function ResultsPage() {
                 <div className="mx-auto bg-destructive/10 p-4 rounded-full w-fit">
                     <AlertTriangle className="h-12 w-12 text-destructive" />
                 </div>
-                <CardTitle className="text-3xl font-headline text-destructive mt-4">{reasonText}</CardTitle>
+                <CardTitle className="text-2xl md:text-3xl font-headline text-destructive mt-4">{reasonText}</CardTitle>
                 <CardDescription>
                     {reasonSubtext}
                 </CardDescription>
@@ -146,53 +146,53 @@ export default function ResultsPage() {
 
   return (
     <>
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex justify-between items-center mb-4 md:mb-8">
         <div />
         <Button onClick={handleExportPdf} disabled={isExporting}>
           {isExporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileDown className="mr-2 h-4 w-4" />}
           Export to PDF
         </Button>
       </div>
-      <div ref={printRef} className="space-y-8 bg-background p-4 md:p-8 rounded-lg">
+      <div ref={printRef} className="space-y-8 bg-background p-2 md:p-8 rounded-lg">
         <Card className="shadow-lg">
           <CardHeader>
-            <div className="flex justify-between items-start">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <div>
-                <CardTitle className="text-3xl font-headline">Quiz Result for {result.studentName}</CardTitle>
+                <CardTitle className="text-2xl md:text-3xl font-headline">Quiz Result for {result.studentName}</CardTitle>
                 <CardDescription>Attempt #{result.attemptNumber} - Completed on {new Date(result.dateTime).toLocaleString()}</CardDescription>
               </div>
-              <Badge className={cn("text-lg", passed ? "bg-green-600" : "bg-destructive")}>
+              <Badge className={cn("text-base md:text-lg self-start md:self-center", passed ? "bg-green-600" : "bg-destructive")}>
                 {passed ? "Pass" : "Fail"}
               </Badge>
             </div>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
-              <div className="p-4 bg-secondary rounded-lg md:col-span-2">
-                  <p className="text-sm text-muted-foreground">Final Score</p>
-                  <p className="text-3xl font-bold text-primary">{percentage}%</p>
-                  <p className="text-sm text-muted-foreground">({result.score}/{result.totalQuestions})</p>
+          <CardContent className="grid grid-cols-2 md:grid-cols-5 gap-2 md:gap-4 text-center">
+              <div className="p-2 md:p-4 bg-secondary rounded-lg col-span-2 md:col-span-2">
+                  <p className="text-xs md:text-sm text-muted-foreground">Final Score</p>
+                  <p className="text-2xl md:text-3xl font-bold text-primary">{percentage}%</p>
+                  <p className="text-xs md:text-sm text-muted-foreground">({result.score}/{result.totalQuestions})</p>
               </div>
-               <div className="p-4 bg-secondary rounded-lg">
-                  <p className="text-sm text-muted-foreground">Correct Answers</p>
-                  <p className="text-3xl font-bold text-green-600">{result.correctCount}</p>
+               <div className="p-2 md:p-4 bg-secondary rounded-lg">
+                  <p className="text-xs md:text-sm text-muted-foreground">Correct</p>
+                  <p className="text-2xl md:text-3xl font-bold text-green-600">{result.correctCount}</p>
               </div>
-               <div className="p-4 bg-secondary rounded-lg">
-                  <p className="text-sm text-muted-foreground">Wrong Answers</p>
-                  <p className="text-3xl font-bold text-red-600">{result.wrongCount}</p>
+               <div className="p-2 md:p-4 bg-secondary rounded-lg">
+                  <p className="text-xs md:text-sm text-muted-foreground">Wrong</p>
+                  <p className="text-2xl md:text-3xl font-bold text-red-600">{result.wrongCount}</p>
               </div>
-               <div className="p-4 bg-secondary rounded-lg">
-                  <p className="text-sm text-muted-foreground">Total Time</p>
-                  <p className="text-3xl font-bold">{formatTime(result.totalTimeMs)}</p>
+               <div className="p-2 md:p-4 bg-secondary rounded-lg">
+                  <p className="text-xs md:text-sm text-muted-foreground">Total Time</p>
+                  <p className="text-xl md:text-3xl font-bold">{formatTime(result.totalTimeMs)}</p>
               </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-              <CardTitle>Answer Details</CardTitle>
+              <CardTitle className="text-xl md:text-2xl">Answer Details</CardTitle>
               <CardDescription>Review your answers for each question.</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="overflow-x-auto">
               <Table>
                   <TableHeader>
                       <TableRow>
@@ -209,9 +209,9 @@ export default function ResultsPage() {
                           <Fragment key={ans.questionId}>
                               <TableRow className={cn(!ans.isCorrect && "bg-destructive/5")}>
                                   <TableCell>{index + 1}</TableCell>
-                                  <TableCell className="font-medium">{ans.questionText}</TableCell>
-                                  <TableCell className={cn(!ans.isCorrect && "text-destructive font-semibold")}>{ans.selectedOption}</TableCell>
-                                  <TableCell className="text-green-600 font-semibold">{ans.correctOption}</TableCell>
+                                  <TableCell className="font-medium max-w-xs break-words">{ans.questionText}</TableCell>
+                                  <TableCell className={cn(!ans.isCorrect && "text-destructive font-semibold", "max-w-xs break-words")}>{ans.selectedOption}</TableCell>
+                                  <TableCell className={cn("text-green-600 font-semibold", "max-w-xs break-words")}>{ans.correctOption}</TableCell>
                                   <TableCell className="text-center">
                                       {ans.isCorrect ? <CheckCircle className="h-5 w-5 text-green-600 mx-auto" /> : <XCircle className="h-5 w-5 text-destructive mx-auto" />}
                                   </TableCell>

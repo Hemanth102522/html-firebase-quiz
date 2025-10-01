@@ -12,6 +12,7 @@ const fontCode = Source_Code_Pro({ subsets: ['latin'], variable: '--font-code' }
 export const metadata: Metadata = {
   title: 'QuizWhiz Pro',
   description: 'A professional quiz application with advanced features.',
+  viewport: 'width=device-width, initial-scale=1, maximum-scale=1',
 };
 
 export default function RootLayout({
@@ -34,7 +35,7 @@ export default function RootLayout({
           fontCode.variable
         )}>
         <Header />
-        <main className="container mx-auto px-4 py-8">
+        <main className="container mx-auto px-4 py-6 md:py-8">
           {children}
         </main>
         <Toaster />

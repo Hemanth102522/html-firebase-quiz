@@ -87,12 +87,12 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex justify-between items-start">
+      <div className="flex flex-col md:flex-row justify-between items-start gap-4">
         <div>
-            <h1 className="text-4xl font-bold font-headline">Admin Dashboard</h1>
+            <h1 className="text-3xl md:text-4xl font-bold font-headline">Admin Dashboard</h1>
             <p className="text-muted-foreground">View all student quiz attempts and results.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 self-end md:self-auto">
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" disabled={results.length === 0}>
@@ -128,7 +128,9 @@ export default function AdminDashboardPage() {
         </CardHeader>
         <CardContent>
           {results.length > 0 ? (
-            <ResultsTable results={results} />
+            <div className="overflow-x-auto">
+                <ResultsTable results={results} />
+            </div>
           ) : (
             <div className="text-center py-12">
               <p className="text-lg font-medium">No results yet.</p>

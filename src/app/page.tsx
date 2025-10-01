@@ -89,10 +89,10 @@ export default function Home() {
 
   return (
     <>
-      <div className="flex justify-center items-center min-h-[70vh]">
+      <div className="flex justify-center items-center min-h-[70vh] px-4">
         <Card className="w-full max-w-md shadow-lg">
           <CardHeader>
-            <CardTitle className="text-3xl font-headline text-center">
+            <CardTitle className="text-2xl md:text-3xl font-headline text-center">
               Welcome to QuizWhiz Pro
             </CardTitle>
             <CardDescription className="text-center">
@@ -127,7 +127,7 @@ export default function Home() {
       <AlertDialog open={isRulesDialogOpen} onOpenChange={setIsRulesDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2">
+            <AlertDialogTitle className="flex items-center gap-2 text-lg md:text-xl">
               <ListChecks className="h-6 w-6 text-primary" />
               Exam Rules & Instructions
             </AlertDialogTitle>
@@ -146,7 +146,7 @@ export default function Home() {
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
+          <AlertDialogFooter className="flex-col-reverse sm:flex-row">
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={startExam} className="bg-primary hover:bg-primary/90">
               I Understand, Start the Exam

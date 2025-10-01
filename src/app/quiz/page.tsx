@@ -249,9 +249,9 @@ export default function QuizPage() {
     <>
       <Card className="w-full max-w-3xl mx-auto shadow-xl">
         <CardHeader>
-          <div className="flex justify-between items-center mb-4">
-            <CardTitle className="text-2xl font-headline">Question {currentQuestionIndex + 1}/{questions.length}</CardTitle>
-            <div className="flex items-center gap-2 font-mono text-lg p-2 rounded-md bg-destructive/10 text-destructive border border-destructive/20">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
+            <CardTitle className="text-xl md:text-2xl font-headline">Question {currentQuestionIndex + 1}/{questions.length}</CardTitle>
+            <div className="flex items-center gap-2 font-mono text-base md:text-lg p-2 rounded-md bg-destructive/10 text-destructive border border-destructive/20 self-end sm:self-center">
               <Clock className="h-5 w-5" />
               <span>{formatTime(timeLeft)}</span>
             </div>
@@ -260,7 +260,7 @@ export default function QuizPage() {
         </CardHeader>
         <CardContent>
           <div className="space-y-6">
-            <p className="text-xl font-semibold min-h-[6rem]">{currentQuestion.questionText}</p>
+            <p className="text-lg md:text-xl font-semibold min-h-[4rem] md:min-h-[6rem]">{currentQuestion.questionText}</p>
             <RadioGroup onValueChange={handleOptionChange} value={selectedOption || ""}>
               {currentQuestion.options.map((option, index) => (
                 <div key={index} className="flex items-center space-x-2 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-accent-foreground/50">

@@ -11,16 +11,16 @@ export function WinnerCard({ winners }: WinnerCardProps) {
     <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 border-accent/50">
       <CardHeader className="flex flex-row items-center gap-4 space-y-0">
         <Trophy className="h-8 w-8 text-amber-500" />
-        <CardTitle className="text-2xl font-headline text-amber-700 dark:text-amber-400">
+        <CardTitle className="text-xl md:text-2xl font-headline text-amber-700 dark:text-amber-400">
           Quiz Winner{winners.length > 1 ? 's' : ''}
         </CardTitle>
       </CardHeader>
       <CardContent>
         {winners.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
             {winners.map(winner => (
                 <div key={winner.id} className="p-4 bg-background/50 rounded-lg">
-                    <p className="text-xl font-bold text-primary">{winner.studentName}</p>
+                    <p className="text-lg md:text-xl font-bold text-primary truncate">{winner.studentName}</p>
                     <p className="text-muted-foreground">
                         Score: <span className="font-semibold text-foreground">{winner.score}/{winner.totalQuestions}</span>
                     </p>
