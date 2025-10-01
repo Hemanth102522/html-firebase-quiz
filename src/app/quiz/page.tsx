@@ -99,7 +99,16 @@ export default function QuizPage() {
     questions,
   ]);
 
-  const finishQuiz = useCallback(async (finalAnswers: Answer[], failedBecause: "tab-switch" | "copy" | null) => {
+  const saveResultToFirestore = async (result: QuizResult) => {
+    try {
+      await addDoc(collection(db, "results"), result);
+      console.log("Result saved to Firestore successfully.");
+    } catch (e) {
+      console.warn("Firebase is not configured. Storing result locally only. Error:", e);
+    }
+  };
+
+  const finishQuiz = useCallback((finalAnswers: Answer[], failedBecause: "tab-switch" | "copy" | null) => {
     if (!studentName || !questions.length) return;
     
     // Prevent multiple submissions
@@ -131,16 +140,13 @@ export default function QuizPage() {
         attemptNumber: storedAttempts.length + 1
     };
     
+    // Save to local storage immediately
     localStorage.setItem("quizResult", JSON.stringify(newAttempt));
-
     storedAttempts.push(newAttempt);
     localStorage.setItem(`attempts_${studentName}`, JSON.stringify(storedAttempts));
 
-    try {
-        await addDoc(collection(db, "results"), newAttempt);
-    } catch (e) {
-        console.warn("Firebase is not configured. Storing result locally. Error:", e);
-    }
+    // Save to Firestore in the background (don't await)
+    saveResultToFirestore(newAttempt);
     
     if(failedBecause) {
       setStatus('failed');
@@ -148,12 +154,13 @@ export default function QuizPage() {
       setStatus('completed');
     }
 
+    // Redirect immediately
     router.replace("/results");
 
   }, [studentName, questions.length, router, status]);
 
-  const recordAnswer = useCallback((option: string) => {
-    if (!currentQuestion) return [];
+  const recordAnswer = useCallback((option: string): Answer[] => {
+    if (!currentQuestion) return answers;
 
     const endTime = Date.now();
     const timeSpentMs = endTime - startTime;
@@ -180,7 +187,7 @@ export default function QuizPage() {
     if (status === 'failed' && failReason) {
       // Record a final "answer" for the current question if it exists to ensure all questions are accounted for
       const finalAnswers = currentQuestion ? recordAnswer(selectedOption || "N/A") : answers;
-      finishQuiz(finalAnswers || answers, failReason);
+      finishQuiz(finalAnswers, failReason);
     }
   }, [status, failReason, answers, finishQuiz, recordAnswer, selectedOption, currentQuestion]);
 
