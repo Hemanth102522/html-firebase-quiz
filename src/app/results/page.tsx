@@ -182,12 +182,12 @@ export default function ResultsPage() {
                                   </TableCell>
                               </TableRow>
                               {!ans.isCorrect && (
-                                <TableRow className="bg-destructive/5">
-                                    <TableCell colSpan={6} className="py-2 px-4">
-                                        <div className="flex items-start gap-2 text-sm">
-                                            <Info className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
+                                <TableRow className="bg-destructive/5 hover:bg-destructive/5">
+                                    <TableCell colSpan={6} className="py-2 px-4 !border-b-0">
+                                        <div className="flex items-start gap-2 text-sm p-2 rounded-md bg-blue-50 border border-blue-200 dark:bg-blue-900/20 dark:border-blue-700/50">
+                                            <Info className="h-4 w-4 text-blue-600 mt-0.5 shrink-0 dark:text-blue-400" />
                                             <div>
-                                                <span className="font-semibold text-blue-700">Explanation: </span>
+                                                <span className="font-semibold text-blue-700 dark:text-blue-300">Explanation: </span>
                                                 <span className="text-muted-foreground">{ans.explanation}</span>
                                             </div>
                                         </div>
