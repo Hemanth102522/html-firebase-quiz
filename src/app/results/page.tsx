@@ -66,6 +66,22 @@ export default function ResultsPage() {
     setIsExporting(false);
   };
 
+  const renderExplanation = (explanation: string) => {
+    const parts = explanation.split('```');
+    return parts.map((part, index) => {
+      if (index % 2 === 1) {
+        const [lang, ...codeLines] = part.split('\n');
+        const code = codeLines.join('\n');
+        return (
+          <pre key={index} className="bg-gray-800 text-white p-4 rounded-md my-2 text-sm overflow-x-auto">
+            <code>{code.trim()}</code>
+          </pre>
+        );
+      }
+      return <span key={index}>{part}</span>;
+    });
+  };
+
   if (loading) {
     return <div className="text-center">Loading results...</div>;
   }
@@ -200,7 +216,7 @@ export default function ResultsPage() {
                                             <Info className="h-4 w-4 text-blue-600 mt-0.5 shrink-0 dark:text-blue-400" />
                                             <div>
                                                 <span className="font-semibold text-blue-700 dark:text-blue-300">Explanation: </span>
-                                                <span className="text-muted-foreground">{ans.explanation}</span>
+                                                <span className="text-muted-foreground whitespace-pre-wrap">{renderExplanation(ans.explanation)}</span>
                                             </div>
                                         </div>
                                     </TableCell>
