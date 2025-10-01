@@ -5,8 +5,8 @@ export function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2">
       <BrainCircuit className="h-8 w-8 text-primary" />
-      <span className="text-xl font-headline text-primary">
-        Kalam <span className="font-bold">Dream Labs</span>
+      <span className="text-xl font-headline text-primary leading-tight">
+        Kalam<br/><span className="font-bold">Dream Labs</span>
       </span>
     </Link>
   );
