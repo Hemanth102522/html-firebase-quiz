@@ -163,9 +163,7 @@ export default function QuizPage() {
       timeSpentMs,
     };
     
-    const updatedAnswers = [...answers, newAnswer];
-    setAnswers(updatedAnswers);
-    return updatedAnswers;
+    return [...answers, newAnswer];
   }, [answers, currentQuestion, startTime]);
 
   const handleOptionChange = useCallback((option: string) => {
@@ -190,7 +188,8 @@ export default function QuizPage() {
       return;
     }
 
-    recordAnswer(selectedOption);
+    const updatedAnswers = recordAnswer(selectedOption);
+    setAnswers(updatedAnswers);
     setSelectedOption(null);
     setCurrentQuestionIndex(prev => prev + 1);
     setStartTime(Date.now());
