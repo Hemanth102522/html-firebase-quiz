@@ -90,6 +90,8 @@ export default function QuizPage() {
     questions,
     currentQuestionIndex,
   ]);
+  
+  const isLastQuestion = useMemo(() => currentQuestionIndex === questions.length - 1, [currentQuestionIndex, questions.length]);
 
   const progress = useMemo(() => ((currentQuestionIndex) / questions.length) * 100, [
     currentQuestionIndex,
@@ -97,7 +99,8 @@ export default function QuizPage() {
   ]);
 
   const finishQuiz = useCallback(async (finalAnswers: Answer[], failedBecause: "tab-switch" | "copy" | null) => {
-    if (!studentName) return;
+    if (!studentName || status === 'completed' || status === 'failed') return;
+    setStatus(failedBecause ? 'failed' : 'completed');
 
     const totalTimeMs = finalAnswers.reduce((sum, ans) => sum + ans.timeSpentMs, 0);
     const correctCount = finalAnswers.filter(ans => ans.isCorrect).length;
@@ -123,14 +126,11 @@ export default function QuizPage() {
         attemptNumber: storedAttempts.length + 1
     };
     
-    // Save to local storage for this session
     localStorage.setItem("quizResult", JSON.stringify(newAttempt));
 
-    // Save to local storage to track attempt count
     storedAttempts.push(newAttempt);
     localStorage.setItem(`attempts_${studentName}`, JSON.stringify(storedAttempts));
 
-    // Mock saving to Firebase
     try {
         await addDoc(collection(db, "results"), newAttempt);
     } catch (e) {
@@ -139,14 +139,47 @@ export default function QuizPage() {
 
     router.replace("/results");
 
-  }, [studentName, questions.length, router]);
+  }, [studentName, questions.length, router, status]);
 
+  const recordAnswer = useCallback((option: string) => {
+    if (!currentQuestion) return;
+
+    const endTime = Date.now();
+    const timeSpentMs = endTime - startTime;
+    const isCorrect = option === currentQuestion.options[currentQuestion.correctOptionIndex];
+
+    const newAnswer: Answer = {
+      questionId: currentQuestion.id,
+      questionText: currentQuestion.questionText,
+      options: currentQuestion.options,
+      selectedOption: option,
+      correctOption: currentQuestion.options[currentQuestion.correctOptionIndex],
+      isCorrect,
+      timeSpentMs,
+    };
+
+    const updatedAnswers = [...answers, newAnswer];
+    setAnswers(updatedAnswers);
+    return updatedAnswers;
+  }, [answers, currentQuestion, startTime]);
+
+  const handleOptionChange = useCallback((option: string) => {
+    setSelectedOption(option);
+    if (isLastQuestion) {
+      const finalAnswers = recordAnswer(option);
+      if (finalAnswers) {
+        finishQuiz(finalAnswers, null);
+      }
+    }
+  }, [isLastQuestion, recordAnswer, finishQuiz]);
 
   useEffect(() => {
     if (status === 'failed' && failReason) {
-      finishQuiz(answers, failReason);
+      // Record a final "answer" for the current question if it exists to ensure all questions are accounted for
+      const finalAnswers = currentQuestion ? recordAnswer(selectedOption || "N/A") : answers;
+      finishQuiz(finalAnswers || answers, failReason);
     }
-  }, [status, failReason, answers, finishQuiz]);
+  }, [status, failReason, answers, finishQuiz, recordAnswer, selectedOption, currentQuestion]);
 
   const handleNext = () => {
     if (!selectedOption) {
@@ -158,31 +191,10 @@ export default function QuizPage() {
       return;
     }
 
-    const endTime = Date.now();
-    const timeSpentMs = endTime - startTime;
-    const isCorrect = selectedOption === currentQuestion.options[currentQuestion.correctOptionIndex];
-
-    const newAnswer: Answer = {
-      questionId: currentQuestion.id,
-      questionText: currentQuestion.questionText,
-      options: currentQuestion.options,
-      selectedOption: selectedOption,
-      correctOption: currentQuestion.options[currentQuestion.correctOptionIndex],
-      isCorrect,
-      timeSpentMs,
-    };
-    const updatedAnswers = [...answers, newAnswer];
-    setAnswers(updatedAnswers);
-
+    recordAnswer(selectedOption);
     setSelectedOption(null);
-
-    if (currentQuestionIndex < questions.length - 1) {
-      setCurrentQuestionIndex(prev => prev + 1);
-      setStartTime(Date.now());
-    } else {
-      setStatus('completed');
-      finishQuiz(updatedAnswers, null);
-    }
+    setCurrentQuestionIndex(prev => prev + 1);
+    setStartTime(Date.now());
   };
 
   if (status === "loading" || !currentQuestion) {
@@ -207,7 +219,7 @@ export default function QuizPage() {
         <CardContent>
           <div className="space-y-6">
             <p className="text-xl font-semibold min-h-[6rem]">{currentQuestion.questionText}</p>
-            <RadioGroup onValueChange={setSelectedOption} value={selectedOption || ""}>
+            <RadioGroup onValueChange={handleOptionChange} value={selectedOption || ""}>
               {currentQuestion.options.map((option, index) => (
                 <div key={index} className="flex items-center space-x-2 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-accent-foreground/50">
                   <RadioGroupItem value={option} id={`option-${index}`} />
@@ -215,9 +227,14 @@ export default function QuizPage() {
                 </div>
               ))}
             </RadioGroup>
-            <Button onClick={handleNext} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
-              {currentQuestionIndex < questions.length - 1 ? "Next Question" : "Finish Exam"}
-            </Button>
+            {!isLastQuestion && (
+              <Button onClick={handleNext} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+                Next Question
+              </Button>
+            )}
+            {isLastQuestion && (
+              <p className="text-center text-muted-foreground">The quiz will submit automatically after selecting an answer.</p>
+            )}
           </div>
         </CardContent>
       </Card>
