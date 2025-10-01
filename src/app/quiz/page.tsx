@@ -22,7 +22,7 @@ import { Label } from "@/components/ui/label";
 import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Loader2 } from "lucide-react";
 
-type QuizStatus = "loading" | "ongoing" | "completed" | "failed";
+type QuizStatus = "loading" | "ongoing" | "submitting" | "completed" | "failed";
 
 export default function QuizPage() {
   const router = useRouter();
@@ -103,9 +103,9 @@ export default function QuizPage() {
     if (!studentName || !questions.length) return;
     
     // Prevent multiple submissions
-    if (status === 'completed' || status === 'failed') return;
+    if (status === 'completed' || status === 'failed' || status === 'submitting') return;
     
-    setStatus(failedBecause ? 'failed' : 'completed');
+    setStatus(failedBecause ? 'failed' : 'submitting');
 
     const totalTimeMs = finalAnswers.reduce((sum, ans) => sum + ans.timeSpentMs, 0);
     const correctCount = finalAnswers.filter(ans => ans.isCorrect).length;
@@ -140,6 +140,12 @@ export default function QuizPage() {
         await addDoc(collection(db, "results"), newAttempt);
     } catch (e) {
         console.warn("Firebase is not configured. Storing result locally. Error:", e);
+    }
+    
+    if(failedBecause) {
+      setStatus('failed');
+    } else {
+      setStatus('completed');
     }
 
     router.replace("/results");
@@ -244,8 +250,13 @@ export default function QuizPage() {
               </Button>
             )}
             {isLastQuestion && (
-              <Button onClick={handleSubmit} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
-                Submit Exam
+              <Button onClick={handleSubmit} disabled={status === 'submitting'} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+                {status === 'submitting' ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Submitting...
+                  </>
+                ) : "Submit Exam"}
               </Button>
             )}
           </div>
