@@ -93,7 +93,7 @@ export default function Home() {
         <Card className="w-full max-w-md shadow-lg">
           <CardHeader>
             <CardTitle className="text-2xl md:text-3xl font-headline text-center">
-              Welcome to QuizWhiz Pro
+              Welcome to Kalam Dream Labs
             </CardTitle>
             <CardDescription className="text-center">
               Enter your name to begin the exam.

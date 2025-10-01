@@ -10,7 +10,7 @@ const fontHeadline = Space_Grotesk({ subsets: ['latin'], variable: '--font-headl
 const fontCode = Source_Code_Pro({ subsets: ['latin'], variable: '--font-code' });
 
 export const metadata: Metadata = {
-  title: 'QuizWhiz Pro',
+  title: 'Kalam Dream Labs',
   description: 'A professional quiz application with advanced features.',
   viewport: 'width=device-width, initial-scale=1, maximum-scale=1',
 };
