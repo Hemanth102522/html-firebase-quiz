@@ -5,11 +5,13 @@ import type { QuizResult } from "@/lib/types";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowUpDown } from "lucide-react";
+import { ArrowUpDown, FileDown } from "lucide-react";
+import { useRouter } from 'next/navigation';
 
 type SortKey = 'studentName' | 'score' | 'dateTime' | 'totalTimeMs';
 
 export function ResultsTable({ results }: { results: QuizResult[] }) {
+  const router = useRouter();
   const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({ key: 'dateTime', direction: 'desc' });
 
   const sortedResults = useMemo(() => {
@@ -41,6 +43,11 @@ export function ResultsTable({ results }: { results: QuizResult[] }) {
 
   const formatTime = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
 
+  const handleViewResult = (result: QuizResult) => {
+    localStorage.setItem('quizResult', JSON.stringify(result));
+    router.push('/results');
+  }
+
   return (
     <Table>
       <TableHeader>
@@ -68,6 +75,7 @@ export function ResultsTable({ results }: { results: QuizResult[] }) {
             </Button>
           </TableHead>
           <TableHead className="text-center">Status</TableHead>
+          <TableHead className="text-right">Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -87,6 +95,12 @@ export function ResultsTable({ results }: { results: QuizResult[] }) {
               ) : (
                 <Badge variant="secondary" className="bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300">Completed</Badge>
               )}
+            </TableCell>
+            <TableCell className="text-right">
+                <Button variant="outline" size="sm" onClick={() => handleViewResult(result)}>
+                    <FileDown className="mr-2 h-4 w-4" />
+                    View/Download
+                </Button>
             </TableCell>
           </TableRow>
         ))}
