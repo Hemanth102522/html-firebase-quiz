@@ -6,7 +6,7 @@ export function Logo() {
     <Link href="/" className="flex items-center gap-2">
       <BrainCircuit className="h-8 w-8 text-primary" />
       <span className="text-xl font-headline text-primary leading-tight">
-        Kalam<br/><span className="font-bold">Dream Labs</span>
+        <span className="font-bold">Kalam</span><br/><span className="font-bold">Dream Labs</span>
       </span>
     </Link>
   );
