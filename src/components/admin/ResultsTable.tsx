@@ -5,8 +5,7 @@ import type { QuizResult } from "@/lib/types";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowUpDown, Download } from "lucide-react";
-import { cn } from '@/lib/utils';
+import { ArrowUpDown } from "lucide-react";
 
 type SortKey = 'studentName' | 'score' | 'dateTime' | 'totalTimeMs';
 
@@ -42,42 +41,6 @@ export function ResultsTable({ results }: { results: QuizResult[] }) {
 
   const formatTime = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
 
-  const handleDownload = (result: QuizResult) => {
-    const headers = [
-      "Student Name", "Attempt Number", "Score", "Total Questions", 
-      "Correct Count", "Wrong Count", "Total Time (ms)", "Failed Because", 
-      "Date Time", "Question ID", "Question Text", "Selected Option",
-      "Correct Option", "Is Correct", "Time Spent (ms)"
-    ];
-
-    const rows = result.answers.map(answer => [
-        result.studentName,
-        result.attemptNumber,
-        result.score,
-        result.totalQuestions,
-        result.correctCount,
-        result.wrongCount,
-        result.totalTimeMs,
-        result.failedBecause || 'N/A',
-        result.dateTime,
-        answer.questionId,
-        `"${answer.questionText.replace(/"/g, '""')}"`,
-        `"${answer.selectedOption.replace(/"/g, '""')}"`,
-        `"${answer.correctOption.replace(/"/g, '""')}"`,
-        answer.isCorrect,
-        answer.timeSpentMs
-    ].join(','));
-
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `quiz_result_${result.studentName.replace(/ /g, '_')}_attempt_${result.attemptNumber}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   return (
     <Table>
       <TableHeader>
@@ -105,7 +68,6 @@ export function ResultsTable({ results }: { results: QuizResult[] }) {
             </Button>
           </TableHead>
           <TableHead className="text-center">Status</TableHead>
-          <TableHead className="text-right">Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -125,12 +87,6 @@ export function ResultsTable({ results }: { results: QuizResult[] }) {
               ) : (
                 <Badge variant="secondary" className="bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300">Completed</Badge>
               )}
-            </TableCell>
-            <TableCell className="text-right">
-                <Button variant="outline" size="sm" onClick={() => handleDownload(result)}>
-                    <Download className="mr-2 h-4 w-4" />
-                    Download
-                </Button>
             </TableCell>
           </TableRow>
         ))}
