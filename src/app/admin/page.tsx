@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { WinnerCard } from "@/components/admin/WinnerCard";
 import { ResultsTable } from "@/components/admin/ResultsTable";
 import { Button } from "@/components/ui/button";
-import { Download, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -63,44 +63,6 @@ export default function AdminDashboardPage() {
           return acc;
       }, [] as QuizResult[]);
   }, [results]);
-
-  const handleExportCSV = () => {
-    const headers = [
-      "Student Name", "Attempt Number", "Score", "Total Questions", 
-      "Correct Count", "Wrong Count", "Total Time (ms)", "Failed Because", 
-      "Date Time", "Question ID", "Question Text", "Selected Option",
-      "Correct Option", "Is Correct", "Time Spent (ms)"
-    ];
-
-    const rows = results.flatMap(result => 
-        result.answers.map(answer => [
-            result.studentName,
-            result.attemptNumber,
-            result.score,
-            result.totalQuestions,
-            result.correctCount,
-            result.wrongCount,
-            result.totalTimeMs,
-            result.failedBecause || 'N/A',
-            result.dateTime,
-            answer.questionId,
-            `"${answer.questionText.replace(/"/g, '""')}"`,
-            `"${answer.selectedOption.replace(/"/g, '""')}"`,
-            `"${answer.correctOption.replace(/"/g, '""')}"`,
-            answer.isCorrect,
-            answer.timeSpentMs
-        ].join(','))
-    );
-
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", "quiz_results.csv");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
   
   const handleClearResults = () => {
     const keysToRemove: string[] = [];
@@ -131,10 +93,6 @@ export default function AdminDashboardPage() {
             <p className="text-muted-foreground">View all student quiz attempts and results.</p>
         </div>
         <div className="flex gap-2">
-            <Button onClick={handleExportCSV} disabled={results.length === 0}>
-                <Download className="mr-2 h-4 w-4" />
-                Export to CSV
-            </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" disabled={results.length === 0}>
