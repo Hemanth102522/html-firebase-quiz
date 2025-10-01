@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState, useMemo, useCallback } from "react";
@@ -169,26 +170,7 @@ export default function QuizPage() {
 
   const handleOptionChange = useCallback((option: string) => {
     setSelectedOption(option);
-    if (isLastQuestion) {
-        if (!currentQuestion) return;
-
-        const endTime = Date.now();
-        const timeSpentMs = endTime - startTime;
-        const isCorrect = option === currentQuestion.options[currentQuestion.correctOptionIndex];
-
-        const finalAnswer: Answer = {
-            questionId: currentQuestion.id,
-            questionText: currentQuestion.questionText,
-            options: currentQuestion.options,
-            selectedOption: option,
-            correctOption: currentQuestion.options[currentQuestion.correctOptionIndex],
-            isCorrect,
-            timeSpentMs,
-        };
-
-        finishQuiz([...answers, finalAnswer], null);
-    }
-  }, [isLastQuestion, recordAnswer, finishQuiz, currentQuestion, startTime, answers]);
+  }, []);
 
   useEffect(() => {
     if (status === 'failed' && failReason) {
@@ -212,6 +194,19 @@ export default function QuizPage() {
     setSelectedOption(null);
     setCurrentQuestionIndex(prev => prev + 1);
     setStartTime(Date.now());
+  };
+
+  const handleSubmit = () => {
+    if (!selectedOption) {
+        toast({
+            variant: "destructive",
+            title: "No option selected",
+            description: "Please select an answer before submitting.",
+        });
+        return;
+    }
+    const finalAnswers = recordAnswer(selectedOption);
+    finishQuiz(finalAnswers, null);
   };
 
   if (status === "loading" || !currentQuestion) {
@@ -250,7 +245,9 @@ export default function QuizPage() {
               </Button>
             )}
             {isLastQuestion && (
-              <p className="text-center text-muted-foreground">The quiz will submit automatically after selecting an answer.</p>
+              <Button onClick={handleSubmit} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+                Submit Exam
+              </Button>
             )}
           </div>
         </CardContent>
@@ -277,3 +274,5 @@ export default function QuizPage() {
     </>
   );
 }
+
+    
