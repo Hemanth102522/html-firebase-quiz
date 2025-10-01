@@ -3,6 +3,7 @@ export interface Question {
   questionText: string;
   options: string[];
   correctOptionIndex: number;
+  explanation: string;
 }
 
 export interface Answer {
@@ -13,6 +14,7 @@ export interface Answer {
   correctOption: string;
   isCorrect: boolean;
   timeSpentMs: number;
+  explanation: string;
 }
 
 export interface QuizResult {

@@ -174,6 +174,7 @@ export default function QuizPage() {
       correctOption: currentQuestion.options[currentQuestion.correctOptionIndex],
       isCorrect,
       timeSpentMs,
+      explanation: currentQuestion.explanation,
     };
     
     return [...answers, newAnswer];
