@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import type { QuizResult } from "@/lib/types";
 import {
@@ -21,14 +21,20 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, XCircle, AlertTriangle, Clock } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, Clock, FileDown, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+
 
 export default function ResultsPage() {
   const router = useRouter();
   const [result, setResult] = useState<QuizResult | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isExporting, setIsExporting] = useState(false);
+  const printRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     const resultData = localStorage.getItem("quizResult");
@@ -37,6 +43,28 @@ export default function ResultsPage() {
     }
     setLoading(false);
   }, []);
+  
+  const handleExportPdf = async () => {
+    if (!printRef.current || !result) return;
+    setIsExporting(true);
+    
+    const canvas = await html2canvas(printRef.current, {
+        scale: 2, // Higher scale for better quality
+        useCORS: true,
+        logging: false,
+    });
+    
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF({
+        orientation: 'p',
+        unit: 'px',
+        format: [canvas.width, canvas.height]
+    });
+
+    pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+    pdf.save(`quiz_result_${result.studentName.replace(/ /g, '_')}_attempt_${result.attemptNumber}.pdf`);
+    setIsExporting(false);
+  };
 
   if (loading) {
     return <div className="text-center">Loading results...</div>;
@@ -86,75 +114,84 @@ export default function ResultsPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <Card className="shadow-lg">
-        <CardHeader>
-          <CardTitle className="text-3xl font-headline">Quiz Result for {result.studentName}</CardTitle>
-          <CardDescription>Attempt #{result.attemptNumber} - Completed on {new Date(result.dateTime).toLocaleString()}</CardDescription>
-        </CardHeader>
-        <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-            <div className="p-4 bg-secondary rounded-lg">
-                <p className="text-sm text-muted-foreground">Final Score</p>
-                <p className="text-3xl font-bold text-primary">{result.score}/{result.totalQuestions}</p>
-            </div>
-             <div className="p-4 bg-secondary rounded-lg">
-                <p className="text-sm text-muted-foreground">Correct Answers</p>
-                <p className="text-3xl font-bold text-green-600">{result.correctCount}</p>
-            </div>
-             <div className="p-4 bg-secondary rounded-lg">
-                <p className="text-sm text-muted-foreground">Wrong Answers</p>
-                <p className="text-3xl font-bold text-red-600">{result.wrongCount}</p>
-            </div>
-             <div className="p-4 bg-secondary rounded-lg">
-                <p className="text-sm text-muted-foreground">Total Time</p>
-                <p className="text-3xl font-bold">{formatTime(result.totalTimeMs)}</p>
-            </div>
-        </CardContent>
-      </Card>
+    <>
+      <div className="flex justify-between items-center mb-8">
+        <div />
+        <Button onClick={handleExportPdf} disabled={isExporting}>
+          {isExporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileDown className="mr-2 h-4 w-4" />}
+          Export to PDF
+        </Button>
+      </div>
+      <div ref={printRef} className="space-y-8 bg-background p-4 md:p-8 rounded-lg">
+        <Card className="shadow-lg">
+          <CardHeader>
+            <CardTitle className="text-3xl font-headline">Quiz Result for {result.studentName}</CardTitle>
+            <CardDescription>Attempt #{result.attemptNumber} - Completed on {new Date(result.dateTime).toLocaleString()}</CardDescription>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+              <div className="p-4 bg-secondary rounded-lg">
+                  <p className="text-sm text-muted-foreground">Final Score</p>
+                  <p className="text-3xl font-bold text-primary">{result.score}/{result.totalQuestions}</p>
+              </div>
+               <div className="p-4 bg-secondary rounded-lg">
+                  <p className="text-sm text-muted-foreground">Correct Answers</p>
+                  <p className="text-3xl font-bold text-green-600">{result.correctCount}</p>
+              </div>
+               <div className="p-4 bg-secondary rounded-lg">
+                  <p className="text-sm text-muted-foreground">Wrong Answers</p>
+                  <p className="text-3xl font-bold text-red-600">{result.wrongCount}</p>
+              </div>
+               <div className="p-4 bg-secondary rounded-lg">
+                  <p className="text-sm text-muted-foreground">Total Time</p>
+                  <p className="text-3xl font-bold">{formatTime(result.totalTimeMs)}</p>
+              </div>
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-            <CardTitle>Answer Details</CardTitle>
-            <CardDescription>Review your answers for each question.</CardDescription>
-        </CardHeader>
-        <CardContent>
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead className="w-[5%]">#</TableHead>
-                        <TableHead>Question</TableHead>
-                        <TableHead>Your Answer</TableHead>
-                        <TableHead>Correct Answer</TableHead>
-                        <TableHead className="text-center">Status</TableHead>
-                        <TableHead className="text-right">Time</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {result.answers.map((ans, index) => (
-                        <TableRow key={ans.questionId} className={cn(!ans.isCorrect && "bg-destructive/5")}>
-                            <TableCell>{index + 1}</TableCell>
-                            <TableCell className="font-medium">{ans.questionText}</TableCell>
-                            <TableCell className={cn(!ans.isCorrect && "text-destructive")}>{ans.selectedOption}</TableCell>
-                            <TableCell className="text-green-600">{ans.correctOption}</TableCell>
-                            <TableCell className="text-center">
-                                {ans.isCorrect ? <CheckCircle className="h-5 w-5 text-green-600 mx-auto" /> : <XCircle className="h-5 w-5 text-destructive mx-auto" />}
-                            </TableCell>
-                            <TableCell className="text-right flex items-center justify-end gap-1">
-                                <Clock className="h-4 w-4 text-muted-foreground" />
-                                {formatTime(ans.timeSpentMs)}
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-        </CardContent>
-      </Card>
+        <Card>
+          <CardHeader>
+              <CardTitle>Answer Details</CardTitle>
+              <CardDescription>Review your answers for each question.</CardDescription>
+          </CardHeader>
+          <CardContent>
+              <Table>
+                  <TableHeader>
+                      <TableRow>
+                          <TableHead className="w-[5%]">#</TableHead>
+                          <TableHead>Question</TableHead>
+                          <TableHead>Your Answer</TableHead>
+                          <TableHead>Correct Answer</TableHead>
+                          <TableHead className="text-center">Status</TableHead>
+                          <TableHead className="text-right">Time</TableHead>
+                      </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                      {result.answers.map((ans, index) => (
+                          <TableRow key={ans.questionId} className={cn(!ans.isCorrect && "bg-destructive/5")}>
+                              <TableCell>{index + 1}</TableCell>
+                              <TableCell className="font-medium">{ans.questionText}</TableCell>
+                              <TableCell className={cn(!ans.isCorrect && "text-destructive")}>{ans.selectedOption}</TableCell>
+                              <TableCell className="text-green-600">{ans.correctOption}</TableCell>
+                              <TableCell className="text-center">
+                                  {ans.isCorrect ? <CheckCircle className="h-5 w-5 text-green-600 mx-auto" /> : <XCircle className="h-5 w-5 text-destructive mx-auto" />}
+                              </TableCell>
+                              <TableCell className="text-right flex items-center justify-end gap-1">
+                                  <Clock className="h-4 w-4 text-muted-foreground" />
+                                  {formatTime(ans.timeSpentMs)}
+                              </TableCell>
+                          </TableRow>
+                      ))}
+                  </TableBody>
+              </Table>
+          </CardContent>
+        </Card>
+      </div>
       
-       <div className="text-center">
+       <div className="text-center mt-8">
            <Button asChild size="lg">
                 <Link href="/">Take Another Quiz</Link>
             </Button>
        </div>
-    </div>
+    </>
   );
 }

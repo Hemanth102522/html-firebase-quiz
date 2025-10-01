@@ -30,6 +30,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  webpack: (config, { isServer }) => {
+    // This is to prevent a warning with html2canvas's optional dep
+    if (isServer) {
+      config.externals.push('canvas');
+    }
+    return config;
+  },
 };
 
 export default nextConfig;
