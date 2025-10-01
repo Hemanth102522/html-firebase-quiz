@@ -8,7 +8,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { WinnerCard } from "@/components/admin/WinnerCard";
 import { ResultsTable } from "@/components/admin/ResultsTable";
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
+import { Download, Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 export default function AdminDashboardPage() {
   const [results, setResults] = useState<QuizResult[]>([]);
@@ -90,6 +101,18 @@ export default function AdminDashboardPage() {
     link.click();
     document.body.removeChild(link);
   };
+  
+  const handleClearResults = () => {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith("attempts_")) {
+            keysToRemove.push(key);
+        }
+    }
+    keysToRemove.forEach(key => localStorage.removeItem(key));
+    setResults([]);
+  };
 
   if (loading) {
     return (
@@ -107,10 +130,35 @@ export default function AdminDashboardPage() {
             <h1 className="text-4xl font-bold font-headline">Admin Dashboard</h1>
             <p className="text-muted-foreground">View all student quiz attempts and results.</p>
         </div>
-        <Button onClick={handleExportCSV} disabled={results.length === 0}>
-            <Download className="mr-2 h-4 w-4" />
-            Export to CSV
-        </Button>
+        <div className="flex gap-2">
+            <Button onClick={handleExportCSV} disabled={results.length === 0}>
+                <Download className="mr-2 h-4 w-4" />
+                Export to CSV
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" disabled={results.length === 0}>
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Clear All Results
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete all quiz
+                    results from local storage.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleClearResults} className="bg-destructive hover:bg-destructive/90">
+                    Yes, delete everything
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+        </div>
       </div>
 
       <WinnerCard winners={winners} />
