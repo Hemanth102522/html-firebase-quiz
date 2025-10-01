@@ -82,24 +82,36 @@ export default function ResultsPage() {
     );
   }
 
-  const formatTime = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
+  const formatTime = (ms: number) => {
+    if (ms < 1000) return `${ms}ms`;
+    const seconds = (ms / 1000).toFixed(2);
+    if (ms < 60000) return `${seconds}s`;
+    const minutes = Math.floor(ms / 60000);
+    const remainingSeconds = ((ms % 60000) / 1000).toFixed(0);
+    return `${minutes}m ${remainingSeconds}s`;
+  }
+    
 
   if (result.failedBecause) {
+    let reasonText = "Your exam was automatically terminated due to a policy violation.";
+    let reasonSubtext = `Reason: ${result.failedBecause.replace('-', ' ')}`;
+    if (result.failedBecause === 'time-out') {
+      reasonText = "Time's Up!";
+      reasonSubtext = "You ran out of time to complete the exam.";
+    }
+
     return (
         <Card className="w-full max-w-2xl mx-auto mt-10 text-center border-destructive">
             <CardHeader>
                 <div className="mx-auto bg-destructive/10 p-4 rounded-full w-fit">
                     <AlertTriangle className="h-12 w-12 text-destructive" />
                 </div>
-                <CardTitle className="text-3xl font-headline text-destructive mt-4">Exam Terminated</CardTitle>
+                <CardTitle className="text-3xl font-headline text-destructive mt-4">{reasonText}</CardTitle>
                 <CardDescription>
-                    Your exam was automatically terminated due to a policy violation.
+                    {reasonSubtext}
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-lg">
-                    Reason: <span className="font-semibold capitalize">{result.failedBecause.replace('-', ' ')}</span>
-                </p>
                 <p className="text-muted-foreground mt-2">
                     This attempt has been recorded with a score of 0.
                 </p>

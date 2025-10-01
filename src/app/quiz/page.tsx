@@ -5,7 +5,7 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { addDoc, collection } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { questions as allQuestions, QUESTION_COUNT, MAX_ATTEMPTS } from "@/lib/questions";
+import { questions as allQuestions, QUESTION_COUNT, QUIZ_DURATION } from "@/lib/questions";
 import { shuffleArray } from "@/lib/utils";
 import type { Question, Answer, QuizResult } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
@@ -20,7 +20,7 @@ import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Loader2 } from "lucide-react";
+import { Loader2, Clock } from "lucide-react";
 
 type QuizStatus = "loading" | "ongoing" | "submitting" | "completed" | "failed";
 
@@ -34,9 +34,10 @@ export default function QuizPage() {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [startTime, setStartTime] = useState<number>(0);
   const [status, setStatus] = useState<QuizStatus>("loading");
-  const [failReason, setFailReason] = useState<"tab-switch" | "copy" | null>(null);
+  const [failReason, setFailReason] = useState<"tab-switch" | "copy" | "time-out" | null>(null);
+  const [timeLeft, setTimeLeft] = useState(QUIZ_DURATION);
   
-  const handleCheat = useCallback((reason: "tab-switch" | "copy") => {
+  const handleCheat = useCallback((reason: "tab-switch" | "copy" | "time-out") => {
     setStatus(prevStatus => {
       if (prevStatus === 'ongoing') {
         setFailReason(reason);
@@ -63,6 +64,17 @@ export default function QuizPage() {
   useEffect(() => {
     if (status !== 'ongoing') return;
 
+    const timer = setInterval(() => {
+      setTimeLeft(prevTime => {
+        if (prevTime <= 1000) {
+          clearInterval(timer);
+          handleCheat('time-out');
+          return 0;
+        }
+        return prevTime - 1000;
+      });
+    }, 1000);
+
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
         handleCheat('tab-switch');
@@ -80,6 +92,7 @@ export default function QuizPage() {
     document.body.style.userSelect = 'none';
 
     return () => {
+      clearInterval(timer);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       document.removeEventListener('contextmenu', preventDefault);
       document.removeEventListener('copy', handleCopy);
@@ -99,6 +112,12 @@ export default function QuizPage() {
     questions,
   ]);
 
+  const formatTime = (ms: number) => {
+    const minutes = Math.floor(ms / 60000);
+    const seconds = ((ms % 60000) / 1000).toFixed(0);
+    return `${minutes}:${(parseInt(seconds) < 10 ? '0' : '')}${seconds}`;
+  };
+
   const saveResultToFirestore = async (result: QuizResult) => {
     try {
       await addDoc(collection(db, "results"), result);
@@ -108,15 +127,14 @@ export default function QuizPage() {
     }
   };
 
-  const finishQuiz = useCallback((finalAnswers: Answer[], failedBecause: "tab-switch" | "copy" | null) => {
+  const finishQuiz = useCallback((finalAnswers: Answer[], failedBecause: "tab-switch" | "copy" | "time-out" | null) => {
     if (!studentName || !questions.length) return;
     
-    // Prevent multiple submissions
     if (status === 'completed' || status === 'failed' || status === 'submitting') return;
     
     setStatus(failedBecause ? 'failed' : 'submitting');
 
-    const totalTimeMs = finalAnswers.reduce((sum, ans) => sum + ans.timeSpentMs, 0);
+    const totalTimeTakenMs = QUIZ_DURATION - timeLeft;
     const correctCount = finalAnswers.filter(ans => ans.isCorrect).length;
     
     const result: Omit<QuizResult, 'id' | 'attemptNumber'> = {
@@ -126,7 +144,7 @@ export default function QuizPage() {
       correctCount: failedBecause ? 0 : correctCount,
       wrongCount: failedBecause ? questions.length : questions.length - correctCount,
       answers: finalAnswers,
-      totalTimeMs,
+      totalTimeMs: totalTimeTakenMs,
       failedBecause,
       dateTime: new Date().toISOString(),
     };
@@ -140,12 +158,10 @@ export default function QuizPage() {
         attemptNumber: storedAttempts.length + 1
     };
     
-    // Save to local storage immediately
     localStorage.setItem("quizResult", JSON.stringify(newAttempt));
     storedAttempts.push(newAttempt);
     localStorage.setItem(`attempts_${studentName}`, JSON.stringify(storedAttempts));
 
-    // Save to Firestore in the background (don't await)
     saveResultToFirestore(newAttempt);
     
     if(failedBecause) {
@@ -154,10 +170,9 @@ export default function QuizPage() {
       setStatus('completed');
     }
 
-    // Redirect immediately
     router.replace("/results");
 
-  }, [studentName, questions.length, router, status]);
+  }, [studentName, questions.length, router, status, timeLeft]);
 
   const recordAnswer = useCallback((option: string): Answer[] => {
     if (!currentQuestion) return answers;
@@ -186,7 +201,6 @@ export default function QuizPage() {
 
   useEffect(() => {
     if (status === 'failed' && failReason) {
-      // Record a final "answer" for the current question if it exists to ensure all questions are accounted for
       const finalAnswers = currentQuestion ? recordAnswer(selectedOption || "N/A") : answers;
       finishQuiz(finalAnswers, failReason);
     }
@@ -237,7 +251,10 @@ export default function QuizPage() {
         <CardHeader>
           <div className="flex justify-between items-center mb-4">
             <CardTitle className="text-2xl font-headline">Question {currentQuestionIndex + 1}/{questions.length}</CardTitle>
-            <p className="text-muted-foreground">Student: {studentName}</p>
+            <div className="flex items-center gap-2 font-mono text-lg p-2 rounded-md bg-destructive/10 text-destructive border border-destructive/20">
+              <Clock className="h-5 w-5" />
+              <span>{formatTime(timeLeft)}</span>
+            </div>
           </div>
           <Progress value={progress} className="w-full" />
         </CardHeader>
@@ -278,7 +295,11 @@ export default function QuizPage() {
             <AlertDialogDescription>
               {failReason === 'tab-switch' 
                 ? "You have switched tabs or windows. This action is not allowed during the exam." 
-                : "An attempt to copy content was detected. This action is not allowed."
+                : failReason === 'copy' 
+                ? "An attempt to copy content was detected. This action is not allowed."
+                : failReason === 'time-out'
+                ? "Time is up! The exam has been automatically submitted."
+                : "Your exam was terminated due to a policy violation."
               }
               <br/><br/>
               This attempt has been marked as failed.

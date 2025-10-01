@@ -27,6 +27,6 @@ export interface QuizResult {
   wrongCount: number;
   answers: Answer[];
   totalTimeMs: number;
-  failedBecause: "tab-switch" | "copy" | null;
+  failedBecause: "tab-switch" | "copy" | "time-out" | null;
   dateTime: string;
 }
