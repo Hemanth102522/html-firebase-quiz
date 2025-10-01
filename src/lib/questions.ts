@@ -1,7 +1,7 @@
 import type { Question } from "./types";
 
 export const MAX_ATTEMPTS = 1;
-export const QUESTION_COUNT = 30;
+export const QUESTION_COUNT = 3;
 
 export const questions: Question[] = [
   {
