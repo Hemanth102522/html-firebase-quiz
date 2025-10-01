@@ -99,7 +99,11 @@ export default function QuizPage() {
   ]);
 
   const finishQuiz = useCallback(async (finalAnswers: Answer[], failedBecause: "tab-switch" | "copy" | null) => {
-    if (!studentName || status === 'completed' || status === 'failed') return;
+    if (!studentName || !questions.length) return;
+    
+    // Prevent multiple submissions
+    if (status === 'completed' || status === 'failed') return;
+    
     setStatus(failedBecause ? 'failed' : 'completed');
 
     const totalTimeMs = finalAnswers.reduce((sum, ans) => sum + ans.timeSpentMs, 0);
@@ -142,7 +146,7 @@ export default function QuizPage() {
   }, [studentName, questions.length, router, status]);
 
   const recordAnswer = useCallback((option: string) => {
-    if (!currentQuestion) return;
+    if (!currentQuestion) return [];
 
     const endTime = Date.now();
     const timeSpentMs = endTime - startTime;
@@ -157,7 +161,7 @@ export default function QuizPage() {
       isCorrect,
       timeSpentMs,
     };
-
+    
     const updatedAnswers = [...answers, newAnswer];
     setAnswers(updatedAnswers);
     return updatedAnswers;
@@ -166,12 +170,25 @@ export default function QuizPage() {
   const handleOptionChange = useCallback((option: string) => {
     setSelectedOption(option);
     if (isLastQuestion) {
-      const finalAnswers = recordAnswer(option);
-      if (finalAnswers) {
-        finishQuiz(finalAnswers, null);
-      }
+        if (!currentQuestion) return;
+
+        const endTime = Date.now();
+        const timeSpentMs = endTime - startTime;
+        const isCorrect = option === currentQuestion.options[currentQuestion.correctOptionIndex];
+
+        const finalAnswer: Answer = {
+            questionId: currentQuestion.id,
+            questionText: currentQuestion.questionText,
+            options: currentQuestion.options,
+            selectedOption: option,
+            correctOption: currentQuestion.options[currentQuestion.correctOptionIndex],
+            isCorrect,
+            timeSpentMs,
+        };
+
+        finishQuiz([...answers, finalAnswer], null);
     }
-  }, [isLastQuestion, recordAnswer, finishQuiz]);
+  }, [isLastQuestion, recordAnswer, finishQuiz, currentQuestion, startTime, answers]);
 
   useEffect(() => {
     if (status === 'failed' && failReason) {
