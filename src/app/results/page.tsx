@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef, Fragment } from "react";
 import { useRouter } from "next/navigation";
 import type { QuizResult } from "@/lib/types";
+import { PASSING_PERCENTAGE } from "@/lib/questions";
 import {
   Card,
   CardContent,
@@ -107,6 +108,8 @@ export default function ResultsPage() {
     return `${minutes}m ${remainingSeconds}s`;
   }
     
+  const percentage = Math.round((result.score / result.totalQuestions) * 100);
+  const passed = percentage >= PASSING_PERCENTAGE;
 
   if (result.failedBecause) {
     let reasonText = "Your exam was automatically terminated due to a policy violation.";
@@ -153,13 +156,21 @@ export default function ResultsPage() {
       <div ref={printRef} className="space-y-8 bg-background p-4 md:p-8 rounded-lg">
         <Card className="shadow-lg">
           <CardHeader>
-            <CardTitle className="text-3xl font-headline">Quiz Result for {result.studentName}</CardTitle>
-            <CardDescription>Attempt #{result.attemptNumber} - Completed on {new Date(result.dateTime).toLocaleString()}</CardDescription>
+            <div className="flex justify-between items-start">
+              <div>
+                <CardTitle className="text-3xl font-headline">Quiz Result for {result.studentName}</CardTitle>
+                <CardDescription>Attempt #{result.attemptNumber} - Completed on {new Date(result.dateTime).toLocaleString()}</CardDescription>
+              </div>
+              <Badge className={cn("text-lg", passed ? "bg-green-600" : "bg-destructive")}>
+                {passed ? "Pass" : "Fail"}
+              </Badge>
+            </div>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-              <div className="p-4 bg-secondary rounded-lg">
+          <CardContent className="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
+              <div className="p-4 bg-secondary rounded-lg md:col-span-2">
                   <p className="text-sm text-muted-foreground">Final Score</p>
-                  <p className="text-3xl font-bold text-primary">{result.score}/{result.totalQuestions}</p>
+                  <p className="text-3xl font-bold text-primary">{percentage}%</p>
+                  <p className="text-sm text-muted-foreground">({result.score}/{result.totalQuestions})</p>
               </div>
                <div className="p-4 bg-secondary rounded-lg">
                   <p className="text-sm text-muted-foreground">Correct Answers</p>

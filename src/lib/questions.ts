@@ -3,6 +3,7 @@ import type { Question } from "./types";
 export const MAX_ATTEMPTS = 1;
 export const QUESTION_COUNT = 30;
 export const QUIZ_DURATION = 30 * 60 * 1000; // 30 minutes in milliseconds
+export const PASSING_PERCENTAGE = 70; // 70% to pass
 
 export const questions: Question[] = [
   {
