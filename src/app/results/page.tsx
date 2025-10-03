@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState, useRef, Fragment } from "react";
@@ -22,11 +23,12 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, XCircle, AlertTriangle, Clock, FileDown, Loader2, Info } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, Clock, FileDown, Loader2, Info, Award } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import { Certificate } from "@/components/Certificate";
 
 
 export default function ResultsPage() {
@@ -34,7 +36,9 @@ export default function ResultsPage() {
   const [result, setResult] = useState<QuizResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [isExporting, setIsExporting] = useState(false);
+  const [isGeneratingCertificate, setIsGeneratingCertificate] = useState(false);
   const printRef = useRef<HTMLDivElement>(null);
+  const certificateRef = useRef<HTMLDivElement>(null);
 
 
   useEffect(() => {
@@ -44,6 +48,9 @@ export default function ResultsPage() {
     }
     setLoading(false);
   }, []);
+
+  const percentage = result ? Math.round((result.score / result.totalQuestions) * 100) : 0;
+  const passed = percentage >= PASSING_PERCENTAGE && result?.failedBecause === null;
   
   const handleExportPdf = async () => {
     if (!printRef.current || !result) return;
@@ -66,6 +73,30 @@ export default function ResultsPage() {
     pdf.save(`quiz_result_${result.studentName.replace(/ /g, '_')}_attempt_${result.attemptNumber}.pdf`);
     setIsExporting(false);
   };
+  
+  const handleGenerateCertificate = async () => {
+    if (!certificateRef.current || !result) return;
+    setIsGeneratingCertificate(true);
+
+    const canvas = await html2canvas(certificateRef.current, {
+      scale: 3, // Use a higher scale for better certificate quality
+      useCORS: true,
+      logging: false,
+      width: certificateRef.current.offsetWidth,
+      height: certificateRef.current.offsetHeight,
+    });
+    
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF({
+      orientation: 'l', // landscape
+      unit: 'px',
+      format: [canvas.width, canvas.height],
+    });
+
+    pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+    pdf.save(`certificate_${result.studentName.replace(/ /g, '_')}.pdf`);
+    setIsGeneratingCertificate(false);
+  };
 
   const renderExplanation = (explanation: string) => {
     const parts = explanation.split('```');
@@ -84,7 +115,12 @@ export default function ResultsPage() {
   };
 
   if (loading) {
-    return <div className="text-center">Loading results...</div>;
+    return (
+      <div className="flex justify-center items-center min-h-[70vh]">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        <p className="ml-4 text-lg">Loading Results...</p>
+      </div>
+    );
   }
 
   if (!result) {
@@ -108,9 +144,6 @@ export default function ResultsPage() {
     return `${minutes}m ${remainingSeconds}s`;
   }
     
-  const percentage = Math.round((result.score / result.totalQuestions) * 100);
-  const passed = percentage >= PASSING_PERCENTAGE;
-
   if (result.failedBecause) {
     let reasonText = "Your exam was automatically terminated due to a policy violation.";
     let reasonSubtext = `Reason: ${result.failedBecause.replace('-', ' ')}`;
@@ -146,11 +179,23 @@ export default function ResultsPage() {
 
   return (
     <>
-      <div className="flex justify-between items-center mb-4 md:mb-8">
-        <div />
-        <Button onClick={handleExportPdf} disabled={isExporting}>
+      <div style={{ position: 'absolute', left: '-9999px', top: 0 }}>
+        {passed && result && (
+          <div ref={certificateRef}>
+            <Certificate studentName={result.studentName} date={new Date(result.dateTime).toLocaleDateString()} />
+          </div>
+        )}
+      </div>
+      <div className="flex flex-col sm:flex-row justify-end items-center gap-2 mb-4 md:mb-8">
+        {passed && (
+            <Button onClick={handleGenerateCertificate} disabled={isGeneratingCertificate}>
+                {isGeneratingCertificate ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Award className="mr-2 h-4 w-4" />}
+                Download Certificate
+            </Button>
+        )}
+        <Button onClick={handleExportPdf} disabled={isExporting} variant="outline">
           {isExporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileDown className="mr-2 h-4 w-4" />}
-          Export to PDF
+          Export Results
         </Button>
       </div>
       <div ref={printRef} className="space-y-8 bg-background p-2 md:p-8 rounded-lg">
@@ -162,7 +207,7 @@ export default function ResultsPage() {
                 <CardDescription>Attempt #{result.attemptNumber} - Completed on {new Date(result.dateTime).toLocaleString()}</CardDescription>
               </div>
               <Badge className={cn("text-base md:text-lg self-start md:self-center", passed ? "bg-green-600" : "bg-destructive")}>
-                {passed ? "Pass" : "Fail"}
+                {passed ? "Pass" : "Fail"} ({percentage}%)
               </Badge>
             </div>
           </CardHeader>
@@ -249,3 +294,5 @@ export default function ResultsPage() {
     </>
   );
 }
+
+    
