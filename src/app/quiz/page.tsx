@@ -56,7 +56,7 @@ export default function QuizPage() {
     setStudentName(name);
 
     const shuffledQuestions = shuffleArray(allQuestions).slice(0, QUESTION_COUNT);
-    setQuestions(shuffledQuestions.map(q => ({...q, options: shuffleArray(q.options)})));
+    setQuestions(shuffledQuestions);
     setStatus("ongoing");
     setStartTime(Date.now());
   }, [router]);
@@ -179,14 +179,15 @@ export default function QuizPage() {
 
     const endTime = Date.now();
     const timeSpentMs = endTime - startTime;
-    const isCorrect = option === currentQuestion.options[currentQuestion.correctOptionIndex];
+    const correctOptionText = currentQuestion.options[currentQuestion.correctOptionIndex];
+    const isCorrect = option === correctOptionText;
 
     const newAnswer: Answer = {
       questionId: currentQuestion.id,
       questionText: currentQuestion.questionText,
       options: currentQuestion.options,
       selectedOption: option,
-      correctOption: currentQuestion.options[currentQuestion.correctOptionIndex],
+      correctOption: correctOptionText,
       isCorrect,
       timeSpentMs,
       explanation: currentQuestion.explanation,
@@ -194,6 +195,7 @@ export default function QuizPage() {
     
     return [...answers, newAnswer];
   }, [answers, currentQuestion, startTime]);
+
 
   const handleOptionChange = useCallback((option: string) => {
     setSelectedOption(option);
@@ -313,3 +315,5 @@ export default function QuizPage() {
     </>
   );
 }
+
+    
