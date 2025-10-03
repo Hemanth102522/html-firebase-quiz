@@ -204,21 +204,21 @@ export const questions: Question[] = [
     questionText: "How to write an IF statement in JavaScript?",
     options: ["if i = 5 then", "if (i == 5)", "if i == 5", "if i = 5"],
     correctOptionIndex: 1,
-    explanation: "An IF statement is written with the `if` keyword, followed by a condition in parentheses. \n```javascript\nif (hour < 18) {\n  greeting = \"Good day\";\n} else {\n  greeting = \"Good evening\";\n}\n```"
+    explanation: "An IF statement is written with the `if` keyword, followed by a condition in parentheses. Note that `==` is for comparison, while `=` is for assignment. \n```javascript\nif (hour < 18) {\n  greeting = \"Good day\";\n} else {\n  greeting = \"Good evening\";\n}\n```"
   },
   {
     id: "q26",
     questionText: "How does a WHILE loop start?",
     options: ["while (i <= 10; i++)", "while (i <= 10)", "while i = 1 to 10", "while loop (i <= 10)"],
     correctOptionIndex: 1,
-    explanation: "A `while` loop starts with the `while` keyword, followed by a condition in parentheses. \n```javascript\nlet i = 0;\nwhile (i < 10) {\n  text += \"The number is \" + i;\n  i++;\n}\n```"
+    explanation: "A `while` loop starts with the `while` keyword, followed by a condition in parentheses. The incrementor `i++` happens inside the loop. \n```javascript\nlet i = 0;\nwhile (i < 10) {\n  text += \"The number is \" + i;\n  i++;\n}\n```"
   },
   {
     id: "q27",
     questionText: "How can you add a comment in a JavaScript?",
     options: ["'This is a comment", "<!--This is a comment-->", "//This is a comment", "*This is a comment*"],
     correctOptionIndex: 2,
-    explanation: "Single-line comments in JavaScript start with `//`. \n```javascript\n// This is a comment\nlet x = 5;\n```"
+    explanation: "Single-line comments in JavaScript start with `//`. Multi-line comments start with `/*` and end with `*/`. \n```javascript\n// This is a single-line comment\nlet x = 5;\n```"
   },
   {
     id: "q28",
