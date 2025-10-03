@@ -1,5 +1,5 @@
-import { Award } from "lucide-react";
 import { Logo } from "./Logo";
+import Image from "next/image";
 
 interface CertificateProps {
   studentName: string;
@@ -12,78 +12,68 @@ export function Certificate({ studentName, date }: CertificateProps) {
       style={{
         width: "1000px",
         height: "700px",
-        fontFamily: "'Times New Roman', Times, serif",
+        fontFamily: "Arial, sans-serif",
       }}
-      className="bg-[#f0f0f0] text-gray-800 flex flex-col"
+      className="bg-white text-gray-800 flex flex-col p-12 relative overflow-hidden"
     >
-      <div className="relative h-48">
-        <div className="absolute top-0 left-0 w-full h-full bg-primary" style={{ clipPath: 'ellipse(100% 55% at 40% 45%)' }}></div>
+      {/* Background Watermark */}
+      <div className="absolute inset-0 flex items-center justify-center -z-0">
+          <svg width="600" height="600" viewBox="0 0 200 200" className="text-gray-100 opacity-80">
+            <path fill="currentColor" d="M 100, 10 L 10, 190 L 190, 190 Z" transform="rotate(15 100 100)" />
+          </svg>
       </div>
 
-      <div className="flex-grow flex">
-        <div className="w-1/5 bg-primary relative">
-           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex justify-center items-center">
-                <Award className="text-yellow-400 h-28 w-28" strokeWidth={1}/>
-            </div>
-        </div>
-
-        <div className="w-4/5 p-12 flex flex-col justify-between items-center relative">
-           {/* Diagonal texture lines */}
-          <div className="absolute inset-0 bg-repeat bg-[length:10px_10px]" style={{backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M-1 1l2-2' stroke='%23dddddd' stroke-width='0.5'/%3E%3Cpath d='M9 11l2-2' stroke='%23dddddd' stroke-width='0.5'/%3E%3C/svg%3E\")"}}></div>
-          
-          <div className="relative z-10 w-full">
-            <div className="flex justify-end items-center mb-10">
-              <div className="text-right">
-                  <Logo />
-              </div>
-            </div>
-
-            <div className="text-center">
-              <p className="text-xl text-gray-600 tracking-wider">THIS IS TO CERTIFY THAT</p>
-              <h1
-                style={{ fontFamily: "'Brush Script MT', cursive" }}
-                className="text-6xl font-bold my-4"
-              >
-                {studentName}
-              </h1>
-              <div className="w-64 h-px bg-yellow-500 mx-auto my-4" />
-              <p className="text-xl text-gray-600">
-                HAS SUCCESSFULLY COMPLETED THE
-              </p>
-              <p className="text-3xl font-semibold mt-2 tracking-wider">
-                HTML Quiz
-              </p>
-            </div>
+      <div className="relative z-10 flex flex-col h-full">
+        {/* Header */}
+        <header className="flex justify-between items-start">
+          <Logo />
+          <div className="text-center">
+            <Image
+              src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://example.com"
+              alt="QR Code for verification"
+              width={100}
+              height={100}
+            />
+            <p className="text-xs mt-1">Scan to verify</p>
           </div>
-          
-          <div className="relative z-10 w-full mt-10">
-            <div className="flex justify-between items-end text-sm">
-              <div className="text-center">
-                <p className="font-bold text-lg italic">Signature</p>
-                <div className="w-40 h-px bg-gray-400 my-1" />
-                <p className="font-semibold">Course Director</p>
-              </div>
-              <div className="text-center">
-                <p className="font-bold text-lg italic">Signature</p>
-                <div className="w-40 h-px bg-gray-400 my-1" />
-                <p className="font-semibold">Head of Training</p>
-              </div>
-              <div className="text-center">
-                <p className="font-bold text-lg italic">Signature</p>
-                <div className="w-40 h-px bg-gray-400 my-1" />
-                <p className="font-semibold">Course Mentor</p>
-              </div>
-            </div>
-             <p className="text-center text-xs text-gray-500 mt-4">Issued on: {date}</p>
-          </div>
-        </div>
-      </div>
-      
-       <div className="absolute top-10 left-10 text-white">
-          <h2 className="text-4xl font-bold tracking-wider">CERTIFICATE</h2>
-          <p className="text-xl tracking-wide">OF COMPLETION</p>
-      </div>
+        </header>
 
+        {/* Main Content */}
+        <main className="flex-grow flex flex-col items-center justify-center text-center -mt-8">
+          <h2 className="text-3xl font-bold tracking-widest text-gray-700">
+            CERTIFICATE OF COMPLETION
+          </h2>
+          <p className="mt-8 text-lg">This certifies that</p>
+          <h1 className="text-5xl font-bold my-4 text-gray-900">
+            {studentName}
+          </h1>
+          <p className="max-w-md text-lg">
+            has successfully completed the Kalam Dream Labs HTML quiz and is hereby declared a
+          </p>
+          <h3 className="text-3xl font-bold mt-4 text-gray-800">
+            Certified HTML Developer
+          </h3>
+          <p className="mt-2 text-md text-gray-600">
+            with fundamental knowledge of web development using HTML5.
+          </p>
+        </main>
+
+        {/* Footer */}
+        <footer className="relative flex justify-between items-end">
+          <div className="text-xs text-gray-500">
+            <p>Verify completion at:</p>
+            <p>https://verify.kalamdreamlabs.com/12345</p>
+          </div>
+          <div className="text-center">
+              <p className="text-sm">Issued {date}</p>
+          </div>
+          <div className="text-center">
+            <p style={{fontFamily: "'Brush Script MT', cursive"}} className="text-3xl">Signature</p>
+            <div className="w-48 h-px bg-gray-400 mt-[-5px]" />
+            <p className="text-sm mt-1">Kalam Dream Labs</p>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }
