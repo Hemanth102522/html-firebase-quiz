@@ -36,7 +36,7 @@ export function Certificate({ studentName, date }: CertificateProps) {
           has successfully completed the
         </p>
         <p className="text-3xl font-semibold mt-2">
-          Web Development Fundamentals Quiz
+          HTML Quiz
         </p>
       </div>
 
@@ -54,5 +54,3 @@ export function Certificate({ studentName, date }: CertificateProps) {
     </div>
   );
 }
-
-    
