@@ -270,17 +270,6 @@ export default function ResultsPage() {
                                 );
                             })}
                         </div>
-                        {!ans.isCorrect && (
-                            <div className="mt-4">
-                                <div className="flex items-start gap-2 text-sm p-3 rounded-md bg-blue-50 border border-blue-200 dark:bg-blue-900/20 dark:border-blue-700/50">
-                                    <Info className="h-4 w-4 text-blue-600 mt-0.5 shrink-0 dark:text-blue-400" />
-                                    <div>
-                                        <span className="font-semibold text-blue-700 dark:text-blue-300">Explanation: </span>
-                                        <div className="text-muted-foreground whitespace-pre-wrap">{renderExplanation(ans.explanation)}</div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
                     </div>
                 ))}
             </CardContent>
@@ -296,5 +285,7 @@ export default function ResultsPage() {
     </>
   );
 }
+
+    
 
     
