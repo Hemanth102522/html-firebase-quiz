@@ -270,6 +270,17 @@ export default function ResultsPage() {
                                 );
                             })}
                         </div>
+                        {!ans.isCorrect && (
+                            <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg dark:bg-blue-900/10 dark:border-blue-800/50">
+                                <div className="flex items-center gap-2">
+                                    <Info className="h-5 w-5 text-blue-600" />
+                                    <h4 className="font-semibold text-blue-800 dark:text-blue-300">Explanation</h4>
+                                </div>
+                                <div className="mt-2 text-sm text-blue-700 dark:text-blue-200">
+                                    {renderExplanation(ans.explanation)}
+                                </div>
+                            </div>
+                        )}
                     </div>
                 ))}
             </CardContent>
