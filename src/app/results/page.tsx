@@ -99,14 +99,14 @@ export default function ResultsPage() {
   };
 
   const renderExplanation = (explanation: string) => {
+    if (!explanation) return null;
     const parts = explanation.split('```');
     return parts.map((part, index) => {
       if (index % 2 === 1) {
-        const [lang, ...codeLines] = part.split('\n');
-        const code = codeLines.join('\n');
+        // This is a code block
         return (
           <pre key={index} className="bg-gray-800 text-white p-2 md:p-4 rounded-md my-2 text-xs md:text-sm overflow-x-auto">
-            <code>{code.trim()}</code>
+            <code>{part.trim()}</code>
           </pre>
         );
       }
@@ -241,8 +241,8 @@ export default function ResultsPage() {
                 {result.answers.map((ans, index) => (
                     <div key={ans.questionId} className={cn("p-4 rounded-lg", ans.isCorrect ? 'bg-green-50/50 border border-green-200 dark:bg-green-900/10 dark:border-green-800/50' : 'bg-red-50/50 border border-red-200 dark:bg-red-900/10 dark:border-red-800/50')}>
                         <div className="flex justify-between items-start">
-                            <p className="font-semibold text-lg">{index + 1}. {ans.questionText}</p>
-                            <div className="flex items-center gap-2">
+                            <p className="font-semibold text-lg flex-1">{index + 1}. {ans.questionText}</p>
+                            <div className="flex items-center gap-2 pl-4">
                                 {ans.isCorrect ? <CheckCircle className="h-5 w-5 text-green-600" /> : <XCircle className="h-5 w-5 text-red-600" />}
                                 <div className="flex items-center text-sm text-muted-foreground gap-1">
                                     <Clock className="h-4 w-4" />
@@ -270,7 +270,7 @@ export default function ResultsPage() {
                                 );
                             })}
                         </div>
-                        {!ans.isCorrect && (
+                        {!ans.isCorrect && ans.explanation && (
                             <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg dark:bg-blue-900/10 dark:border-blue-800/50">
                                 <div className="flex items-center gap-2">
                                     <Info className="h-5 w-5 text-blue-600" />
@@ -296,7 +296,3 @@ export default function ResultsPage() {
     </>
   );
 }
-
-    
-
-    
