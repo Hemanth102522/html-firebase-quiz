@@ -233,57 +233,59 @@ export default function ResultsPage() {
         </Card>
 
         <Card>
-          <CardHeader>
-              <CardTitle className="text-xl md:text-2xl">Answer Details</CardTitle>
-              <CardDescription>Review your answers for each question.</CardDescription>
-          </CardHeader>
-          <CardContent className="overflow-x-auto">
-              <Table>
-                  <TableHeader>
-                      <TableRow>
-                          <TableHead className="w-[5%]">#</TableHead>
-                          <TableHead>Question</TableHead>
-                          <TableHead>Your Answer</TableHead>
-                          <TableHead>Correct Answer</TableHead>
-                          <TableHead className="text-center">Status</TableHead>
-                          <TableHead className="text-right">Time</TableHead>
-                      </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                      {result.answers.map((ans, index) => (
-                          <Fragment key={ans.questionId}>
-                              <TableRow className={cn(!ans.isCorrect && "bg-destructive/5")}>
-                                  <TableCell>{index + 1}</TableCell>
-                                  <TableCell className="font-medium max-w-xs break-words">{ans.questionText}</TableCell>
-                                  <TableCell className={cn(!ans.isCorrect && "text-destructive font-semibold", "max-w-xs break-words")}>{ans.selectedOption}</TableCell>
-                                  <TableCell className={cn("text-green-600 font-semibold", "max-w-xs break-words")}>{ans.correctOption}</TableCell>
-                                  <TableCell className="text-center">
-                                      {ans.isCorrect ? <CheckCircle className="h-5 w-5 text-green-600 mx-auto" /> : <XCircle className="h-5 w-5 text-destructive mx-auto" />}
-                                  </TableCell>
-                                  <TableCell className="text-right flex items-center justify-end gap-1">
-                                      <Clock className="h-4 w-4 text-muted-foreground" />
-                                      {formatTime(ans.timeSpentMs)}
-                                  </TableCell>
-                              </TableRow>
-                              {!ans.isCorrect && (
-                                <TableRow className="bg-destructive/5 hover:bg-destructive/5">
-                                    <TableCell colSpan={6} className="py-2 px-4">
-                                        <div className="flex items-start gap-2 text-sm p-2 rounded-md bg-blue-50 border border-blue-200 dark:bg-blue-900/20 dark:border-blue-700/50">
-                                            <Info className="h-4 w-4 text-blue-600 mt-0.5 shrink-0 dark:text-blue-400" />
-                                            <div>
-                                                <span className="font-semibold text-blue-700 dark:text-blue-300">Explanation: </span>
-                                                <span className="text-muted-foreground whitespace-pre-wrap">{renderExplanation(ans.explanation)}</span>
-                                            </div>
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                              )}
-                          </Fragment>
-                      ))}
-                  </TableBody>
-              </Table>
-          </CardContent>
+            <CardHeader>
+                <CardTitle className="text-xl md:text-2xl">Answer Details</CardTitle>
+                <CardDescription>Review your answers for each question.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                {result.answers.map((ans, index) => (
+                    <div key={ans.questionId} className={cn("p-4 rounded-lg", ans.isCorrect ? 'bg-green-50/50 border border-green-200 dark:bg-green-900/10 dark:border-green-800/50' : 'bg-red-50/50 border border-red-200 dark:bg-red-900/10 dark:border-red-800/50')}>
+                        <div className="flex justify-between items-start">
+                            <p className="font-semibold text-lg">{index + 1}. {ans.questionText}</p>
+                            <div className="flex items-center gap-2">
+                                {ans.isCorrect ? <CheckCircle className="h-5 w-5 text-green-600" /> : <XCircle className="h-5 w-5 text-red-600" />}
+                                <div className="flex items-center text-sm text-muted-foreground gap-1">
+                                    <Clock className="h-4 w-4" />
+                                    <span>{formatTime(ans.timeSpentMs)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="mt-4 space-y-2">
+                            {ans.options.map((option, i) => {
+                                const isSelected = option === ans.selectedOption;
+                                const isCorrect = option === ans.correctOption;
+
+                                return (
+                                    <div key={i} className={cn(
+                                        "p-3 rounded-md border text-sm",
+                                        isCorrect ? "bg-green-100 border-green-300 dark:bg-green-900/30 dark:border-green-700/50" : "bg-background/50",
+                                        isSelected && !isCorrect ? "bg-red-100 border-red-300 dark:bg-red-900/30 dark:border-red-700/50" : ""
+                                    )}>
+                                        <p>
+                                            {option}
+                                            {isSelected && <span className="text-xs font-semibold ml-2 text-muted-foreground">(Your Answer)</span>}
+                                            {isCorrect && !isSelected && <span className="text-xs font-semibold ml-2 text-green-700 dark:text-green-300">(Correct Answer)</span>}
+                                        </p>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        {!ans.isCorrect && (
+                            <div className="mt-4">
+                                <div className="flex items-start gap-2 text-sm p-3 rounded-md bg-blue-50 border border-blue-200 dark:bg-blue-900/20 dark:border-blue-700/50">
+                                    <Info className="h-4 w-4 text-blue-600 mt-0.5 shrink-0 dark:text-blue-400" />
+                                    <div>
+                                        <span className="font-semibold text-blue-700 dark:text-blue-300">Explanation: </span>
+                                        <div className="text-muted-foreground whitespace-pre-wrap">{renderExplanation(ans.explanation)}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                ))}
+            </CardContent>
         </Card>
+
       </div>
       
        <div className="text-center mt-8">
