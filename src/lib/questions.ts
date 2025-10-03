@@ -94,7 +94,7 @@ export const questions: Question[] = [
   },
   {
     id: "q11",
-    questionText: "Which input type is for a checkbox?",
+    questionText: "Which input type defines a checkbox?",
     options: ["check", "checkbox", "box", "input type='check'"],
     correctOptionIndex: 1,
     explanation: "`<input type='checkbox'>` defines a checkbox. Checkboxes let a user select zero or more options. \n```html\n<form>\n  <input type=\"checkbox\" id=\"vehicle1\" name=\"vehicle1\" value=\"Bike\">\n  <label for=\"vehicle1\"> I have a bike</label><br>\n</form>\n```"
