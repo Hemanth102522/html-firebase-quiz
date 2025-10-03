@@ -1,8 +1,9 @@
+
 import type { Question } from "./types";
 
 export const MAX_ATTEMPTS = 1;
-export const QUESTION_COUNT = 30;
-export const QUIZ_DURATION = 30 * 60 * 1000; // 30 minutes in milliseconds
+export const QUESTION_COUNT = 15;
+export const QUIZ_DURATION = 15 * 60 * 1000; // 15 minutes in milliseconds
 export const PASSING_PERCENTAGE = 35; // 35% to pass
 
 export const questions: Question[] = [
@@ -135,110 +136,5 @@ export const questions: Question[] = [
     ],
     correctOptionIndex: 1,
     explanation: "The DOCTYPE declaration for HTML5 is `<!DOCTYPE html>`. It is not case-sensitive and is the very first thing in your HTML document. \n```html\n<!DOCTYPE html>\n<html>\n  <head>...</head>\n</html>\n```"
-  },
-  {
-    id: "q16",
-    questionText: "Which CSS property is used to change the background color of an element?",
-    options: ["color", "bgcolor", "background-color", "background"],
-    correctOptionIndex: 2,
-    explanation: "The `background-color` property in CSS is used to set the background color of an element. \n```css\nbody {\n  background-color: lightblue;\n}\n```"
-  },
-  {
-    id: "q17",
-    questionText: "Which CSS property controls the text size?",
-    options: ["font-style", "text-size", "font-size", "text-style"],
-    correctOptionIndex: 2,
-    explanation: "The `font-size` property is used to control the size of the text. \n```css\np {\n  font-size: 16px;\n}\n```"
-  },
-  {
-    id: "q18",
-    questionText: "What is the correct CSS syntax for making all the <p> elements bold?",
-    options: ["p {font-weight:bold;}", "p {text-size:bold;}", "<p style='font-size:bold;'>", "p {style:bold;}"],
-    correctOptionIndex: 0,
-    explanation: "To make all paragraphs bold, you use the `p` selector and set the `font-weight` property to `bold`. \n```css\np {\n  font-weight: bold;\n}\n```"
-  },
-  {
-    id: "q19",
-    questionText: "How do you add a comment in a CSS file?",
-    options: ["// this is a comment", "<!-- this is a comment -->", "/* this is a comment */", "' this is a comment"],
-    correctOptionIndex: 2,
-    explanation: "Comments in CSS start with `/*` and end with `*/`. \n```css\n/* This is a single-line comment */\np {\n  color: red;\n}\n```"
-  },
-  {
-    id: "q20",
-    questionText: "Which property is used to change the font of an element?",
-    options: ["font-weight", "font-family", "font-style", "font-variant"],
-    correctOptionIndex: 1,
-    explanation: "The `font-family` property is used to specify the font for an element. \n```css\np {\n  font-family: \"Times New Roman\", Times, serif;\n}\n```"
-  },
-  {
-    id: "q21",
-    questionText: "Inside which HTML element do we put the JavaScript?",
-    options: ["<js>", "<javascript>", "<scripting>", "<script>"],
-    correctOptionIndex: 3,
-    explanation: "The `<script>` tag is used to embed or refer to an executable script. \n```html\n<script>\n  document.getElementById(\"demo\").innerHTML = \"Hello JavaScript!\";\n</script>\n```"
-  },
-  {
-    id: "q22",
-    questionText: "How do you write 'Hello World' in an alert box?",
-    options: ["msgBox('Hello World');", "alert('Hello World');", "msg('Hello World');", "alertBox('Hello World');"],
-    correctOptionIndex: 1,
-    explanation: "The `alert()` method displays an alert box with a specified message and an OK button. \n```javascript\nalert(\"Hello, World!\");\n```"
-  },
-  {
-    id: "q23",
-    questionText: "How do you create a function in JavaScript?",
-    options: ["function:myFunction()", "function = myFunction()", "function myFunction()", "create function myFunction()"],
-    correctOptionIndex: 2,
-    explanation: "You can define a function using the `function` keyword. \n```javascript\nfunction myFunction(p1, p2) {\n  return p1 * p2;   // The function returns the product of p1 and p2\n}\n```"
-  },
-  {
-    id: "q24",
-    questionText: "How do you call a function named 'myFunction'?",
-    options: ["call myFunction()", "myFunction()", "call function myFunction()", "execute myFunction()"],
-    correctOptionIndex: 1,
-    explanation: "To execute a function, you 'call' it by using its name followed by parentheses. \n```javascript\nfunction myFunction() {\n  alert(\"Hello World!\");\n}\n\nmyFunction(); // This calls the function\n```"
-  },
-  {
-    id: "q25",
-    questionText: "How to write an IF statement in JavaScript?",
-    options: ["if i = 5 then", "if (i == 5)", "if i == 5", "if i = 5"],
-    correctOptionIndex: 1,
-    explanation: "An IF statement is written with the `if` keyword, followed by a condition in parentheses. Note that `==` is for comparison, while `=` is for assignment. \n```javascript\nif (hour < 18) {\n  greeting = \"Good day\";\n} else {\n  greeting = \"Good evening\";\n}\n```"
-  },
-  {
-    id: "q26",
-    questionText: "How does a WHILE loop start?",
-    options: ["while (i <= 10; i++)", "while (i <= 10)", "while i = 1 to 10", "while loop (i <= 10)"],
-    correctOptionIndex: 1,
-    explanation: "A `while` loop starts with the `while` keyword, followed by a condition in parentheses. The incrementor `i++` happens inside the loop. \n```javascript\nlet i = 0;\nwhile (i < 10) {\n  text += \"The number is \" + i;\n  i++;\n}\n```"
-  },
-  {
-    id: "q27",
-    questionText: "How can you add a comment in a JavaScript?",
-    options: ["'This is a comment", "<!--This is a comment-->", "//This is a comment", "*This is a comment*"],
-    correctOptionIndex: 2,
-    explanation: "Single-line comments in JavaScript start with `//`. Multi-line comments start with `/*` and end with `*/`. \n```javascript\n// This is a single-line comment\nlet x = 5;\n```"
-  },
-  {
-    id: "q28",
-    questionText: "What is the correct way to write a JavaScript array?",
-    options: ["var colors = (1:'red', 2:'green', 3:'blue')", "var colors = ['red', 'green', 'blue']", "var colors = 'red', 'green', 'blue'", "var colors = 1 = ('red'), 2 = ('green'), 3 = ('blue')"],
-    correctOptionIndex: 1,
-    explanation: "JavaScript arrays are written with square brackets `[]`, and the items are separated by commas. \n```javascript\nconst cars = [\"Saab\", \"Volvo\", \"BMW\"];\n```"
-  },
-  {
-    id: "q29",
-    questionText: "How do you round the number 7.25, to the nearest integer?",
-    options: ["Math.round(7.25)", "round(7.25)", "Math.rnd(7.25)", "rnd(7.25)"],
-    correctOptionIndex: 0,
-    explanation: "`Math.round()` is a method that returns the value of a number rounded to the nearest integer. \n```javascript\nlet num = Math.round(7.25); // returns 7\nlet num2 = Math.round(7.85); // returns 8\n```"
-  },
-  {
-    id: "q30",
-    questionText: "Which event occurs when the user clicks on an HTML element?",
-    options: ["onmouseclick", "onchange", "onclick", "onmouseover"],
-    correctOptionIndex: 2,
-    explanation: "The `onclick` event attribute fires when the user clicks on an element. \n```html\n<button onclick=\"alert('Button clicked!')\">Click me</button>\n```"
   }
 ];
