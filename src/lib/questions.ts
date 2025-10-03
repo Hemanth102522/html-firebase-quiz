@@ -123,7 +123,7 @@ export const questions: Question[] = [
       "It provides a title for the image.",
     ],
     correctOptionIndex: 0,
-    explanation: "The `alt` attribute provides alternate text for an image, for screen readers or if the image fails to load. \n```html\n<img src=\"img_girl.jpg\" alt=\"Girl in a jacket\" width=\"500\" height=\"600\">\n```"
+    explanation: "The `alt` attribute provides alternate text for an image, for screen readers or if the image fails to load. It is also required for ADA compliance. \n```html\n<img src=\"img_girl.jpg\" alt=\"Girl in a jacket\" width=\"500\" height=\"600\">\n```"
   },
   {
     id: "q15",
