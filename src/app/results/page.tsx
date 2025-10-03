@@ -263,8 +263,8 @@ export default function ResultsPage() {
                                     )}>
                                         <p>
                                             {option}
-                                            {isSelected && <span className="text-xs font-semibold ml-2 text-muted-foreground">(Your Answer)</span>}
-                                            {isCorrect && !isSelected && <span className="text-xs font-semibold ml-2 text-green-700 dark:text-green-300">(Correct Answer)</span>}
+                                            {isSelected && !isCorrect && <span className="text-xs font-semibold ml-2 text-muted-foreground">(Your Answer)</span>}
+                                            {isCorrect && <span className="text-xs font-semibold ml-2 text-green-700 dark:text-green-300">(Correct Answer)</span>}
                                         </p>
                                     </div>
                                 );
